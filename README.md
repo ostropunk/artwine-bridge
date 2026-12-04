@@ -173,6 +173,11 @@ You need `mingw-w64-gcc`, `gcc`, `make`, `pkg-config`, the libusb headers, and W
 
   **Don't run both.** Fedora's `wine-devel` conflicts with WineHQ's Wine.
 
+The import libraries must come from **Wine 11.2 or newer**: the bridge imports
+`__wine_load_unix_lib`, and `make` checks `libwinecrt0.a` for it so you get a sentence instead of an
+undefined reference. Ubuntu 24.04's `libwine-dev` (9.0) and WineHQ's **stable** (11.0) are too old;
+use `wine-devel` or `wine-staging` there.
+
 `make` finds the Wine libraries itself. If it can't, run `make WINELIB=/path/to/wine/x86_64-windows`.
 Don't use the `.a` files in `x86_64-unix` instead: they have the same names but are the wrong kind.
 
@@ -349,6 +354,8 @@ fast, so keep the test short.
   libusb older than 1.0.30.
 - [Multichannel audio interfaces](docs/audio-interfaces.md): fixing "Unsupported sample rate" with
   a stereo PipeWire device.
+- [Packaging](docs/packaging.md): the make variables, `ARTWINE_LIBDIR`, where udev reads rules from,
+  and how the Wine process finds `artwine.so` and libusb.
 
 ## Project status
 

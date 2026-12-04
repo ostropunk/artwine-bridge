@@ -14,6 +14,14 @@ MINGW     ?= x86_64-w64-mingw32-gcc
 CFLAGS    ?= -O2
 CFLAGS    += -Wall -Wextra
 MINGW_CFLAGS ?= -O2 -Wall -Wextra
+# Host nm; only used to turn "Wine too old" into a sentence instead of a linker error.
+NM        ?= nm
+# libusb's flags, split so a packager can override them. To link libusb
+# statically, so the built .so has no runtime dependency on it:
+#   make USB_LIBS="-Wl,-Bstatic -lusb-1.0 -Wl,-Bdynamic"
+USB_CFLAGS  ?= $$(pkg-config --cflags libusb-1.0)
+USB_LIBS    ?= $$(pkg-config --libs libusb-1.0)
+LDFLAGS_END ?=
 B         := build
 
 all: $(B)/libusb.dll $(B)/artwine.so
@@ -27,6 +35,14 @@ $(B)/libusb.dll: src/pe.c src/common.h | $(B)
 	  echo "Install them: Fedora/Nobara 'sudo dnf install wine-devel', Debian/Ubuntu 'libwine-dev'."; \
 	  echo "Or point to them: make WINELIB=/path/to/wine/x86_64-windows"; \
 	  echo "(The .a files in x86_64-unix are the wrong kind and won't link.)"; exit 1; }
+# Wine 11.2 added __wine_load_unix_lib, which src/pe.c imports. Catch an older
+# Wine here: otherwise the link fails with a bare "undefined reference".
+	@if $(NM) -g --defined-only "$(WINELIB)/libwinecrt0.a" >/dev/null 2>&1; then \
+	  $(NM) -g --defined-only "$(WINELIB)/libwinecrt0.a" 2>/dev/null | grep -q __wine_load_unix_lib || { \
+	    echo "Wine at $(WINELIB) is too old: libwinecrt0.a does not export __wine_load_unix_lib."; \
+	    echo "The bridge needs Wine 11.2 or newer; see Requirements in README.md."; \
+	    echo "Or point at a newer one: make WINELIB=/path/to/wine/x86_64-windows"; exit 1; }; \
+	fi
 	$(MINGW) $(MINGW_CFLAGS) -shared -o $@ src/pe.c $(WINELIB)/libwinecrt0.a $(WINELIB)/libntdll.a -lkernel32
 
 $(B)/artwine.so: src/unix.c src/common.h | $(B)
@@ -37,7 +53,7 @@ $(B)/artwine.so: src/unix.c src/common.h | $(B)
 	@pkg-config --atleast-version=1.0.27 libusb-1.0 || { \
 	  echo "libusb $$(pkg-config --modversion libusb-1.0) is too old; the bridge needs 1.0.27 or newer."; \
 	  echo "Update your system or libusb first."; exit 1; }
-	$(CC) $(CFLAGS) $(LDFLAGS) -fPIC -shared -o $@ src/unix.c $$(pkg-config --cflags --libs libusb-1.0) -lpthread
+	$(CC) $(CFLAGS) $(LDFLAGS) -fPIC -shared -o $@ src/unix.c $(USB_CFLAGS) $(USB_LIBS) $(LDFLAGS_END) -lpthread
 
 $(B)/usbtest.exe: test/usbtest.c | $(B)
 	$(MINGW) $(MINGW_CFLAGS) -Wno-cast-function-type -o $@ test/usbtest.c
@@ -47,7 +63,7 @@ test: all $(B)/usbtest.exe
 
 # Compare the fallbacks for libusb < 1.0.30 with libusb's own functions on the attached devices.
 test-fallback: src/unix.c src/common.h test/fallback_test.c | $(B)
-	$(CC) $(CFLAGS) -o $(B)/fallback_test test/fallback_test.c $$(pkg-config --cflags --libs libusb-1.0) -lpthread
+	$(CC) $(CFLAGS) -o $(B)/fallback_test test/fallback_test.c $(USB_CFLAGS) $(USB_LIBS) -lpthread
 	$(B)/fallback_test
 
 install: all
