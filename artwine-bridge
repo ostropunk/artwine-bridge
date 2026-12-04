@@ -153,9 +153,11 @@ check_wine() {
 }
 
 # What an app install or update changes: the libusb.dll files and the registry.
+# Never fails: system.reg can be missing for a moment while Wine rewrites it, and under
+# set -e that would end the watcher's run silently.
 prefix_state() {
     { find "$DRIVE" -xdev -iname libusb.dll -type f -printf '%p %s %T@\n'
-      stat -c '%s %Y' "$PREFIX/system.reg"; } 2>/dev/null | md5sum
+      stat -c '%s %Y' "$PREFIX/system.reg" || true; } 2>/dev/null | md5sum
 }
 
 # Wait until nothing has changed for 5 seconds (at most 10 minutes). The watcher's changes during
