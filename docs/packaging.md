@@ -21,6 +21,9 @@ touching `/usr`:
 falls back to `$HERE/build`, `$HERE/../lib/artwine-bridge` and `/usr/lib/artwine-bridge`, so
 installing into `$out/bin` plus `$out/lib/artwine-bridge` needs no patching of the script.
 
+For Arch Linux, [`packaging/arch/PKGBUILD`](../packaging/arch/PKGBUILD) is a working example: it
+runs `make`, then `make DESTDIR="$pkgdir" PREFIX=/usr install`, and links libusb dynamically.
+
 ## The udev rule
 
 udev only reads rules from `/etc`, `/run` and `/usr/lib`. A package that installs the rule under
