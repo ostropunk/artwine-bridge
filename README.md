@@ -31,6 +31,7 @@ MiniFreak V.exe ──► libusb.dll (Artwine, Windows side)
 | MiniFreak V VST3 in REAPER, [vstbridge](https://github.com/rations/vstbridge) 0.0.5 | Sync works, plays |
 | MiniFreak V VST3 in REAPER, yabridge nightly 5.1.1-72-g7529c2d6 | Sync works, plays, window takes clicks ([details](#yabridge-and-vstbridge)) |
 | MiniFreak V VST3 in Ardour 9.10, same yabridge nightly | Sync works, plays ([details](#yabridge-and-vstbridge)) |
+| MiniFreak V in Bottles (Flatpak) with a kron4ek wine-11.21 runner (plain, not staging) | Works (reported by a user on NixOS) |
 | Arturia Software Center 2.13 agent | Loads and sees devices |
 | Firmware update 5.0 → 5.0.1 from MiniFreak V 5.1.1 | Worked once, with false errors ([details](#firmware-updates)) |
 
@@ -40,7 +41,6 @@ MiniFreak V.exe ──► libusb.dll (Artwine, Windows side)
 | --- | --- |
 | Turning the synth off and on while MiniFreak V is linked | MiniFreak V reconnects, then shows "Update required". Restart MiniFreak V to link again ([details](#known-issues)) |
 | libusb 1.0.27 to 1.0.29 (Ubuntu 24.04, Fedora 44 without updates, Flatpak runtimes) | Probably works: tested only with the fallback forced on a newer libusb ([details](docs/how-it-works.md#older-libusb)) |
-| Bottles 67.7 (Flatpak) with a Wine 11.2+ runner | Probably works: the bridge loads and sees USB devices with a kron4ek wine-11.22 staging runner, tested in a VM without an Arturia device. The default runner (soda 11.0) is too old |
 
 **Doesn't work**
 
@@ -52,7 +52,7 @@ MiniFreak V.exe ──► libusb.dll (Artwine, Windows side)
 **Distributions**
 
 - **Used for real**, with MiniFreak V and a MiniFreak: Arch Linux (the author's system).
-- **Reported working:** Debian, with MiniFreak V, and Nobara 44.
+- **Reported working:** Debian, with MiniFreak V; Nobara 44; NixOS, with MiniFreak V in Bottles.
 - **NixOS 26.11:** tested in a virtual machine with a real MiniFreak, using a test program instead
   of MiniFreak V (version 0.4.0, December 2026). The Nix package builds, the udev rule gives your
   user access, the bridge opens the synth, transfers data and handles hotplug, and it re-applies
@@ -74,7 +74,7 @@ MiniFreak V.exe ──► libusb.dll (Artwine, Windows side)
   - **Too old:** WineHQ stable (11.0), Ubuntu 24.04's Wine (9.0) and Bottles' default runner
     (soda 11.0). Wine 12.0, the next stable release, should work but isn't out yet.
   - **Bottles:** in the bottle's settings, choose a runner with Wine 11.2 or newer, for example a
-    kron4ek wine-11.x staging runner.
+    kron4ek wine-11.x runner (plain or staging).
 - **The Arturia app**, already installed in that Wine prefix (for example MiniFreak V through Arturia
   Software Center).
 - **libusb 1.0.27 or newer.** 1.0.30 or newer is best; with 1.0.27 to 1.0.29 the bridge uses its
