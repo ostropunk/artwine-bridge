@@ -173,10 +173,8 @@ You need `mingw-w64-gcc`, `gcc`, `make`, `pkg-config`, the libusb headers, and W
 
   **Don't run both.** Fedora's `wine-devel` conflicts with WineHQ's Wine.
 
-The import libraries must come from **Wine 11.2 or newer**: the bridge imports
-`__wine_load_unix_lib`, and `make` checks `libwinecrt0.a` for it so you get a sentence instead of an
-undefined reference. Ubuntu 24.04's `libwine-dev` (9.0) and WineHQ's **stable** (11.0) are too old;
-use `wine-devel` or `wine-staging` there.
+Wine's libraries must be from **Wine 11.2 or newer** (see [Requirements](#requirements)). If they're
+older, `make` stops and says so.
 
 `make` finds the Wine libraries itself. If it can't, run `make WINELIB=/path/to/wine/x86_64-windows`.
 Don't use the `.a` files in `x86_64-unix` instead: they have the same names but are the wrong kind.

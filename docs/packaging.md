@@ -17,6 +17,10 @@ touching `/usr`:
 | `LDFLAGS_END` | empty | extra linker flags, placed after libusb's |
 | `NM` | `nm` | only used for the Wine version check |
 
+The Wine version check: `libusb.dll` imports `__wine_load_unix_lib`, which Wine 11.2 added to
+`libwinecrt0.a`. Before linking, `make` looks for that symbol with `nm` and stops with a message if
+it's missing, instead of failing with an undefined reference.
+
 `artwine-bridge` honours `ARTWINE_LIBDIR`, which overrides where it looks for its two files. It
 falls back to `$HERE/build`, `$HERE/../lib/artwine-bridge` and `/usr/lib/artwine-bridge`, so
 installing into `$out/bin` plus `$out/lib/artwine-bridge` needs no patching of the script.
