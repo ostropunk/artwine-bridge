@@ -1,6 +1,6 @@
 # Maintainer: ostropunk
 pkgname=artwine-bridge
-pkgver=0.4.0
+pkgver=0.4.1
 pkgrel=1
 pkgdesc="Connects Arturia's software in Wine (MiniFreak V and others) to Arturia hardware over USB on Linux"
 arch=('x86_64')

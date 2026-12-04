@@ -5,7 +5,7 @@
 # forwards to Linux libusb, so they can reach USB hardware under Wine.
 set -euo pipefail
 
-VERSION=0.4.0
+VERSION=0.4.1
 ME=$(basename "$0")
 HERE=$(cd "$(dirname "$(readlink -f "$0")")" && pwd)
 
