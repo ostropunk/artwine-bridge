@@ -53,6 +53,10 @@ MiniFreak V.exe ──► libusb.dll (Artwine, Windows side)
 
 - **Used for real**, with MiniFreak V and a MiniFreak: Arch Linux (the author's system).
 - **Reported working:** Debian, with MiniFreak V, and Nobara 44.
+- **NixOS 26.11:** tested in a virtual machine with a real MiniFreak, using a test program instead
+  of MiniFreak V (version 0.4.0, December 2026). The Nix package builds, the udev rule gives your
+  user access, the bridge opens the synth, transfers data and handles hotplug, and it re-applies
+  itself after an app update.
 - **Automated tests only, not real-world use:** a scripted test passes in a virtual machine on
   Arch Linux, Debian 13, Fedora 44, Fedora Jam 44, Nobara 44, AV Linux MX-25.3, Ubuntu Studio
   26.04.1, Pop!_OS 26.04, Linux Mint 22.3 and Zorin OS 18.1 (version 0.4.0, December 2026). It
@@ -84,7 +88,8 @@ MiniFreak V.exe ──► libusb.dll (Artwine, Windows side)
 
 ## Install
 
-Type the commands below in a terminal (Konsole on KDE, Console or Terminal on GNOME).
+Type the commands below in a terminal (Konsole on KDE, Console or Terminal on GNOME). On NixOS,
+follow [NixOS](#nixos) instead of steps 1 and 2.
 
 1. **Download** `artwine-bridge-<version>-x86_64.tar.gz` from the
    [latest release](https://github.com/ostropunk/artwine-bridge/releases/latest) into `~/Downloads`,
@@ -186,6 +191,36 @@ sudo udevadm control --reload
 ```
 
 Then continue with [step 3 of Install](#install).
+
+### NixOS
+
+`install.sh` and `make install` write to `/usr` and `/etc`, which NixOS manages itself. Build a Nix
+package from the source instead:
+
+1. **Get the source:**
+
+   ```sh
+   nix-shell -p git --run "git clone https://github.com/ostropunk/artwine-bridge ~/src/artwine-bridge"
+   ```
+
+2. **Add it to `/etc/nixos/configuration.nix`:**
+
+   ```nix
+   { pkgs, ... }:
+   let
+     artwine-bridge = pkgs.callPackage /home/YOU/src/artwine-bridge/packaging/nix/package.nix {};
+   in {
+     environment.systemPackages = [ artwine-bridge ];
+     services.udev.packages = [ artwine-bridge ];   # the udev rule that lets your user open the device
+   }
+   ```
+
+   Replace `YOU` with your user name, and merge these lines into what's already there.
+
+3. **Apply it:** `sudo nixos-rebuild switch`. Then continue with [step 3 of Install](#install).
+
+To update, run `git pull` in `~/src/artwine-bridge`, then steps 3 and 4. More for packagers:
+[Packaging](docs/packaging.md).
 
 ## Usage
 

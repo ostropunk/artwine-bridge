@@ -28,6 +28,18 @@ installing into `$out/bin` plus `$out/lib/artwine-bridge` needs no patching of t
 For Arch Linux, [`packaging/arch/PKGBUILD`](../packaging/arch/PKGBUILD) is a working example: it
 runs `make`, then `make DESTDIR="$pkgdir" PREFIX=/usr install`, and links libusb dynamically.
 
+For Nix, [`packaging/nix/package.nix`](../packaging/nix/package.nix) builds the checkout it's in
+(use it with `callPackage`; the README's [NixOS](../README.md#nixos) section shows the NixOS
+configuration). Three choices in it:
+
+- Wine is a build input only, for its import libraries. The argument is `buildWine` (default
+  `wineWow64Packages.staging`), not `wine`: `callPackage` would fill `wine` with Nixpkgs' default
+  Wine, which is too old and 32-bit.
+- libusb stays linked through its store path (RUNPATH), which works as described below.
+- The CLI isn't wrapped. `auto` writes the CLI's own path into a systemd user unit, and a wrapper
+  would put its hidden inner script there. NixOS's systemd user `PATH` already has the tools the
+  CLI uses.
+
 ## The udev rule
 
 udev only reads rules from `/etc`, `/run` and `/usr/lib`. A package that installs the rule under
