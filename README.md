@@ -434,6 +434,8 @@ Don't take problems to Arturia's support while the bridge is installed. Run
 - [Wine](https://www.winehq.org), whose unix-library interface makes the bridge possible.
 - [yabridge](https://github.com/robbert-vdh/yabridge) by Robbert van der Helm and its fork
   [vstbridge](https://github.com/rations/vstbridge), which run Windows plugins in Linux DAWs.
+- [arti5an](https://github.com/arti5an), for the packaging options, the Wine version check and the
+  NixOS testing that led to the Nix package.
 - Arturia, for the MiniFreak and MiniFreak V. (Thanks only, not an affiliation.)
 
 ## License
